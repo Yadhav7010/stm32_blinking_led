@@ -75,9 +75,10 @@ int main(void)
 }
 ```
 
-## Circuit Diagram
+## CIRCUIT DIAGRAM
+<img width="1351" height="947" alt="Screenshot 2026-10-28 104906" src="https://github.com/user-attachments/assets/3cc916f2-eb06-4b9c-84da-b1e9be016f7c" />
 
-![Circuit Diagram](Circuit/circuit-diagram.png)
+
 
 ## Working Principle
 
