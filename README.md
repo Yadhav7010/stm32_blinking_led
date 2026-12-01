@@ -1,174 +1,108 @@
+
 # Automatic Sensor-Based LED Control System Using STM32
 
 ## Aim
-
-To interface a digital sensor with an STM32 microcontroller and automatically control an LED according to the sensor output.
+To interface a digital sensor with an STM32 microcontroller and automatically control an LED according to the digital output received from the sensor.
 
 ## Apparatus Required
 
 | S. No. | Component | Quantity |
-|---:|---|---:|
-| 1 | STM32 development board | 1 |
-| 2 | Digital sensor or push button | 1 |
+|---|---|---|
+| 1 | STM32 Development Board | 1 |
+| 2 | Digital Sensor / Push Button | 1 |
 | 3 | LED | 1 |
-| 4 | 220–330 Ω resistor | 1 |
+| 4 | 220–330 Ω Resistor | 1 |
 | 5 | Breadboard | 1 |
-| 6 | Jumper wires | As required |
-| 7 | USB cable | 1 |
+| 6 | Jumper Wires | As required |
+| 7 | USB Cable | 1 |
+
+## Theory
+
+An STM32 microcontroller is a 32-bit ARM-based microcontroller used in embedded systems. GPIO (General Purpose Input/Output) pins allow the microcontroller to communicate with external devices such as sensors, LEDs and switches.
+
+In this experiment, a digital sensor provides a HIGH or LOW signal to the STM32. The microcontroller reads the sensor output and controls the LED based on the programmed condition.
+
+- **HIGH input:** LED turns ON.
+- **LOW input:** LED turns OFF.
+
+## Pin Configuration
+
+| Component | STM32 Pin |
+|---|---|
+| Sensor Digital Output | PA0 |
+| LED Output | PA5 |
+| Sensor VCC | 3.3V |
+| Sensor GND | GND |
 
 ## Algorithm
-The sensor continuously detects the required environmental condition. The sensor output is given to an STM32 GPIO input pin. The STM32 processes the sensor signal. If the programmed condition is satisfied, STM32 sets the LED GPIO HIGH. Otherwise, it sets the LED GPIO LOW. Thus, the LED operates automatically without manual switching.
 
+1. Start the program.
+2. Initialize the STM32 microcontroller.
+3. Configure PA0 as a GPIO input.
+4. Configure PA5 as a GPIO output.
+5. Read the digital sensor output continuously.
+6. Check whether the sensor output is HIGH or LOW.
+7. If the sensor output is HIGH, turn ON the LED.
+8. If the sensor output is LOW, turn OFF the LED.
+9. Repeat the process continuously.
 
 ## Program
+
+```c
 #include "main.h"
-
-UART_HandleTypeDef huart2;
-
-void SystemClock_Config(void);
-static void MX_GPIO_Init(void);
-static void MX_USART2_UART_Init(void);
-
-const uint8_t digitCode[10] = {
-    0x3F, 0x06, 0x5B, 0x4F, 0x66,
-    0x6D, 0x7D, 0x07, 0x7F, 0x6F
-};
-
-void DisplayDigit(uint8_t value)
-{
-    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0, (value & (1 << 0)) ? GPIO_PIN_SET : GPIO_PIN_RESET);
-    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_1, (value & (1 << 1)) ? GPIO_PIN_SET : GPIO_PIN_RESET);
-    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_2, (value & (1 << 2)) ? GPIO_PIN_SET : GPIO_PIN_RESET);
-    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_3, (value & (1 << 3)) ? GPIO_PIN_SET : GPIO_PIN_RESET);
-    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4, (value & (1 << 4)) ? GPIO_PIN_SET : GPIO_PIN_RESET);
-    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, (value & (1 << 5)) ? GPIO_PIN_SET : GPIO_PIN_RESET);
-    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, (value & (1 << 6)) ? GPIO_PIN_SET : GPIO_PIN_RESET);
-}
 
 int main(void)
 {
+    GPIO_PinState sensorState;
+
     HAL_Init();
-
     SystemClock_Config();
-
     MX_GPIO_Init();
-    MX_USART2_UART_Init();
 
     while (1)
     {
-        for (uint8_t i = 0; i < 10; i++)
+        sensorState = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0);
+
+        if (sensorState == GPIO_PIN_SET)
         {
-            DisplayDigit(digitCode[i]);
-            HAL_Delay(1000);
+            HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_SET);
+        }
+        else
+        {
+            HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5, GPIO_PIN_RESET);
         }
     }
 }
+```
 
-void SystemClock_Config(void)
-{
-    RCC_OscInitTypeDef RCC_OscInitStruct = {0};
-    RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+## Circuit Diagram
 
-    HAL_PWREx_ControlVoltageScaling(PWR_REGULATOR_VOLTAGE_SCALE1);
+![Circuit Diagram](Circuit/circuit-diagram.png)
 
-    RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSI;
-    RCC_OscInitStruct.HSIState = RCC_HSI_ON;
-    RCC_OscInitStruct.HSIDiv = RCC_HSI_DIV1;
-    RCC_OscInitStruct.HSICalibrationValue = RCC_HSICALIBRATION_DEFAULT;
-    RCC_OscInitStruct.PLL.PLLState = RCC_PLL_NONE;
+## Working Principle
 
-    if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
-    {
-        Error_Handler();
-    }
-
-    RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK |
-                                  RCC_CLOCKTYPE_SYSCLK |
-                                  RCC_CLOCKTYPE_PCLK1;
-    RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_HSI;
-    RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
-    RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV1;
-
-    if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_0) != HAL_OK)
-    {
-        Error_Handler();
-    }
-}
-
-static void MX_USART2_UART_Init(void)
-{
-    huart2.Instance = USART2;
-    huart2.Init.BaudRate = 115200;
-    huart2.Init.WordLength = UART_WORDLENGTH_8B;
-    huart2.Init.StopBits = UART_STOPBITS_1;
-    huart2.Init.Parity = UART_PARITY_NONE;
-    huart2.Init.Mode = UART_MODE_TX_RX;
-    huart2.Init.HwFlowCtl = UART_HWCONTROL_NONE;
-    huart2.Init.OverSampling = UART_OVERSAMPLING_16;
-    huart2.Init.OneBitSampling = UART_ONE_BIT_SAMPLE_DISABLE;
-    huart2.Init.ClockPrescaler = UART_PRESCALER_DIV1;
-    huart2.AdvancedInit.AdvFeatureInit = UART_ADVFEATURE_NO_INIT;
-
-    if (HAL_UART_Init(&huart2) != HAL_OK)
-    {
-        Error_Handler();
-    }
-
-    if (HAL_UARTEx_SetTxFifoThreshold(&huart2, UART_TXFIFO_THRESHOLD_1_8) != HAL_OK)
-    {
-        Error_Handler();
-    }
-
-    if (HAL_UARTEx_SetRxFifoThreshold(&huart2, UART_RXFIFO_THRESHOLD_1_8) != HAL_OK)
-    {
-        Error_Handler();
-    }
-
-    if (HAL_UARTEx_DisableFifoMode(&huart2) != HAL_OK)
-    {
-        Error_Handler();
-    }
-}
-
-static void MX_GPIO_Init(void)
-{
-    GPIO_InitTypeDef GPIO_InitStruct = {0};
-
-    __HAL_RCC_GPIOC_CLK_ENABLE();
-    __HAL_RCC_GPIOF_CLK_ENABLE();
-    __HAL_RCC_GPIOA_CLK_ENABLE();
-
-    HAL_GPIO_WritePin(LED_GREEN_GPIO_Port, LED_GREEN_Pin, GPIO_PIN_RESET);
-
-    GPIO_InitStruct.Pin = LED_GREEN_Pin;
-    GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-    GPIO_InitStruct.Pull = GPIO_NOPULL;
-    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
-
-    HAL_GPIO_Init(LED_GREEN_GPIO_Port, &GPIO_InitStruct);
-}
-
-void Error_Handler(void)
-{
-    __disable_irq();
-
-    while (1)
-    {
-    }
-}
-
-#ifdef USE_FULL_ASSERT
-
-void assert_failed(uint8_t *file, uint32_t line)
-{
-}
-
-#endif
-## CIRCUIT DIAGRAM
-<img width="1351" height="947" alt="Screenshot 2026-10-28 104906" src="https://github.com/user-attachments/assets/3cc916f2-eb06-4b9c-84da-b1e9be016f7c" />
-
-
+1. The digital sensor detects the required condition.
+2. The sensor sends a digital signal to GPIO pin PA0.
+3. The STM32 reads the sensor output.
+4. When PA0 is HIGH, the LED connected to PA5 turns ON.
+5. When PA0 is LOW, the LED turns OFF.
 
 ## Result
 
-The digital sensor was successfully interfaced with the STM32 microcontroller. The LED connected to `PA5` turned ON when the sensor input at `PA0` was HIGH and turned OFF when the sensor input was LOW.
+The digital sensor-based LED control system was implemented using the STM32 microcontroller. The LED connected to PA5 turns ON when the sensor input at PA0 is HIGH and turns OFF when the sensor input is LOW.
+
+## Applications
+
+- Automatic lighting systems
+- Smart home automation
+- Motion detection systems
+- Sensor-based control applications
+- Embedded system applications
+
+## Technologies Used
+
+- STM32 Microcontroller
+- Embedded C
+- STM32CubeIDE
+- STM32 HAL Library
+- GPIO Interfacing
