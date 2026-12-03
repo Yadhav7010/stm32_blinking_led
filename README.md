@@ -74,9 +74,7 @@ int main(void)
     }
 }
 ```
-
-## CIRCUIT DIAGRAM
-<img width="1351" height="947" alt="Screenshot 2026-10-28 104906" src="https://github.com/user-attachments/assets/3cc916f2-eb06-4b9c-84da-b1e9be016f7c" />
+<img width="420" height="761" alt="image" src="https://github.com/user-attachments/assets/8c576cb0-79c2-4872-b8ec-a0be702c9d54" />
 
 
 
