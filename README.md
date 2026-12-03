@@ -4,18 +4,6 @@
 ## Aim
 To interface a digital sensor with an STM32 microcontroller and automatically control an LED according to the digital output received from the sensor.
 
-## Apparatus Required
-
-| S. No. | Component | Quantity |
-|---|---|---|
-| 1 | STM32 Development Board | 1 |
-| 2 | Digital Sensor / Push Button | 1 |
-| 3 | LED | 1 |
-| 4 | 220–330 Ω Resistor | 1 |
-| 5 | Breadboard | 1 |
-| 6 | Jumper Wires | As required |
-| 7 | USB Cable | 1 |
-
 ## Theory
 
 An STM32 microcontroller is a 32-bit ARM-based microcontroller used in embedded systems. GPIO (General Purpose Input/Output) pins allow the microcontroller to communicate with external devices such as sensors, LEDs and switches.
